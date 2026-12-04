@@ -1,0 +1,33 @@
+ChessReview, GPL-3.0-or-later
+  Source code:  https://github.com/thealiyevazim/chessreview
+  License text: engines/Copying.txt
+  Provided without any warranty.
+
+ChessReview third-party software
+================================
+
+Stockfish.js 19.0.1 (Stockfish 19 compiled to WebAssembly), GPL-3.0
+  Copyright (c) The Stockfish developers, Nathan Rugg and contributors.
+  License text: engines/Copying.txt
+  Source code:  https://github.com/nmrugg/stockfish.js (tag v19.0.1)
+                https://github.com/official-stockfish/Stockfish
+  The engine files are distributed unmodified.
+
+chess.js 1.4.0, BSD-2-Clause, Copyright (c) Jeff Hlywa
+  https://github.com/jhlywa/chess.js
+
+react-chessboard 5.12.4, MIT, Copyright (c) Ryan Gregory
+  https://github.com/Clariity/react-chessboard
+
+React 19, React DOM, React Router 7, MIT
+  https://github.com/facebook/react
+  https://github.com/remix-run/react-router
+
+Opening names: lichess-org/chess-openings, CC0 1.0 (openings/COPYING.txt)
+  https://github.com/lichess-org/chess-openings
+
+Recharts 3, MIT
+  https://github.com/recharts/recharts
+
+The winning-chance and move-accuracy curves are the ones published by Lichess
+  https://lichess.org/page/accuracy

@@ -1,0 +1,28 @@
+chess.aliyevazim.uz {
+	root * /var/www/chessreview/current
+	encode zstd gzip
+
+	header {
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.chess.com https://lichess.org; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		Strict-Transport-Security "max-age=31536000"
+	}
+
+	# Built files carry a content hash in their name and never change.
+	@hashed path /assets/*
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+	# Everything else keeps its name between releases and is revalidated.
+	@named not path /assets/*
+	header @named Cache-Control "no-cache"
+
+	# A missing file stays a 404; every other address is a page of the application.
+	@files path /assets/* /engines/* /openings/* /icons/*
+	handle @files {
+		file_server
+	}
+	handle {
+		try_files {path} /index.html
+		file_server
+	}
+}
