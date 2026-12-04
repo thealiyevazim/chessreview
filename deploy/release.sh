@@ -8,10 +8,16 @@ BASE=/var/www/chessreview
 NAME="$(date -u +%Y%m%d-%H%M%S)"
 cd "$(dirname "$0")/.."
 
+# The application is distributed under the GPL: the public source must match the released version.
+if [ -n "$(git status --porcelain)" ]; then
+    echo "Commit your changes first." >&2
+    exit 1
+fi
+git push -q origin HEAD
+
 npm ci
 npm test
 npm run build
-./deploy/publish-source.sh
 
 ssh "$SERVER" "mkdir -p $BASE/releases/$NAME"
 rsync -az --exclude .DS_Store dist/ "$SERVER:$BASE/releases/$NAME/"

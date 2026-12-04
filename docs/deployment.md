@@ -11,7 +11,7 @@ the application on `chess.aliyevazim.uz`. To use another name, change it in `dep
 
 Stockfish is GPL-3.0 and is delivered to every visitor, and so is this application's code. The source
 is published at <https://github.com/thealiyevazim/chessreview>, linked from `public/licenses.txt`.
-`release.sh` updates it with `publish-source.sh`, so commit your changes before releasing.
+`release.sh` refuses uncommitted changes and pushes the current commit there before building.
 
 ## First time
 
@@ -35,7 +35,7 @@ is published at <https://github.com/thealiyevazim/chessreview>, linked from `pub
 SERVER=deploy@your-server ./deploy/release.sh
 ```
 
-It installs, tests, builds, publishes the source, uploads into `/var/www/chessreview/releases/<time>` and then moves the
+It pushes the source, installs, tests, builds, uploads into `/var/www/chessreview/releases/<time>` and then moves the
 `current` link. Visitors who have the application open see "A new version is ready" and switch when
 they choose; this is blocked while an analysis runs.
 
