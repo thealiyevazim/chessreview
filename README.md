@@ -26,8 +26,10 @@ resuming an interrupted analysis. The classification method is described in
 Offline analysis, interruption and resume were checked in the iOS Simulator (Safari) and an Android
 emulator (Chrome).
 
-Not done yet: a public deployment (see [docs/deployment.md](docs/deployment.md)), and tests on real
-phones, including installing to the Home Screen.
+Live at <https://chess.aliyevazim.uz> since 4 December 2026 (see
+[docs/deployment.md](docs/deployment.md)).
+
+Not done yet: tests on real phones, including installing to the Home Screen.
 
 ## Offline and installing
 
