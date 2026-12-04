@@ -5,7 +5,7 @@ import type { GameMove } from '../../types/game'
 import type { Category, MoveReview } from '../../types/review'
 import { CATEGORIES } from '../shared/categories'
 
-const MARKED: Category[] = ['brilliant', 'great', 'inaccuracy', 'mistake', 'blunder', 'miss']
+const MARKED: Category[] = ['brilliant', 'mistake', 'blunder', 'miss']
 
 /**
  * Height of a point, from -1 (Black wins) to 1 (White wins). It follows the evaluation bar, so
@@ -36,7 +36,7 @@ export function EvaluationChart({ moves, results, reviews, current, onSelect }: 
 
   return (
     <div className="chart" aria-label="Evaluation graph">
-      <ResponsiveContainer width="100%" height={160} initialDimension={{ width: 600, height: 160 }}>
+      <ResponsiveContainer width="100%" height={100} initialDimension={{ width: 600, height: 100 }}>
         <AreaChart
           data={data}
           margin={{ top: 6, right: 6, bottom: 6, left: 6 }}

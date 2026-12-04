@@ -1,6 +1,7 @@
 import type { PositionAnalysis } from '../engine/engine.types'
 import type { GameMove } from '../types/game'
 import type { MoveReview } from '../types/review'
+import type { Finding } from './tactics'
 import { formatEvaluation } from './evaluation'
 import { materialBalance } from './material'
 import { replayVariation, type VariationStep } from './variations'
@@ -68,4 +69,37 @@ export function explainMove(
     }
   }
   return text
+}
+
+/**
+ * One short remark about a move: the most important thing the engine data and the rules show.
+ * Null when the verdict says enough by itself.
+ */
+export function adviseMove(
+  move: GameMove,
+  review: MoveReview,
+  after: PositionAnalysis,
+  findings: readonly Finding[],
+): string | null {
+  if (after.evaluation.type === 'terminal' && after.evaluation.state.winner === move.color) return 'Checkmate.'
+  if (review.category === 'forced') return 'The only legal move.'
+  if (review.category === 'book') return 'Opening theory.'
+  if (review.category === 'brilliant') return 'A sound sacrifice.'
+  if (review.category === 'great') return 'The other options were clearly worse.'
+  if (review.isBest) return 'The engine’s first choice.'
+  if (review.category === 'good' || review.category === 'excellent') return 'A reasonable move.'
+
+  const sign = move.color === 'w' ? 1 : -1
+  const { evalBefore: was, evalAfter: now } = review
+  if (now.type === 'mate' && now.value * sign < 0 && !(was.type === 'mate' && was.value * sign < 0)) {
+    return `Allows mate in ${Math.abs(now.value)}.`
+  }
+  if (was.type === 'mate' && was.value * sign > 0 && !(now.type === 'mate' && now.value * sign > 0)) {
+    return `Misses mate in ${Math.abs(was.value)}.`
+  }
+  const finding = findings.find((item) => item.kind === 'allowed') ?? findings.find((item) => item.kind === 'missed')
+  if (finding) return finding.text
+
+  const reply = replayVariation(after.fen, after.lines[0]?.pv ?? [])[0]
+  return reply ? `${side(move.color === 'w' ? 'b' : 'w')} can answer ${reply.san}.` : null
 }

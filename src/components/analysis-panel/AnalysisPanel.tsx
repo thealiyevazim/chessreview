@@ -1,5 +1,5 @@
 import { formatEvaluation } from '../../chess/evaluation'
-import { explainMove } from '../../chess/explanation'
+import { adviseMove, explainMove } from '../../chess/explanation'
 import type { OpeningInfo } from '../../chess/openings'
 import { findTactics } from '../../chess/tactics'
 import { replayVariation } from '../../chess/variations'
@@ -38,53 +38,67 @@ export function AnalysisPanel({ current, analysis, previousAnalysis, played, rev
     </ol>
   )
 
+  const reviewed = played && review && analysis && previousAnalysis
+  const findings = reviewed ? findTactics(played, review, previousAnalysis, analysis, previousMove) : []
+  const advice = reviewed ? adviseMove(played, review, analysis, findings) : null
+  const over = analysis?.evaluation.type === 'terminal' ? analysis.evaluation.state : null
+
   return (
     <div className="analysis">
       <h2>{title}</h2>
-      {played && <p className="hint">{played.color === 'w' ? 'White' : 'Black'} · {player?.name}</p>}
 
-      {deviation && (
-        <p className="deviation">
-          First move outside the opening database.
-          {deviation.alternatives.length > 0 && ` Known here: ${deviation.alternatives.slice(0, 6).join(', ')}.`}
-        </p>
-      )}
-
-      {played && review && analysis && previousAnalysis ? (
+      {reviewed ? (
         <>
           <p className="verdict"><CategoryBadge category={review.category} withLabel /></p>
-          <dl>
-            <dt>Evaluation before</dt>
-            <dd>{formatEvaluation(review.evalBefore)}</dd>
-            <dt>Evaluation after</dt>
-            <dd>{formatEvaluation(review.evalAfter)}</dd>
-            <dt>Evaluation loss</dt>
-            <dd>{review.loss === null ? 'mate score, not measured in pawns' : `${review.loss.toFixed(2)} pawns`}</dd>
-            <dt>Best move</dt>
-            <dd>{previousAnalysis.lines[0] && review.bestMove ? <BestMove source={previousAnalysis} base={current - 1} onPreview={onPreview} /> : '—'}</dd>
-          </dl>
-          {explainMove(played, review, previousAnalysis, analysis).map((sentence) => (
-            <p key={sentence}>{sentence}</p>
-          ))}
-          <Tactics findings={findTactics(played, review, previousAnalysis, analysis, previousMove)} />
-          <h3>Engine choices instead of {played.san} · depth {previousAnalysis.depth}</h3>
-          {lines(previousAnalysis, current - 1)}
+          {advice && <p className="advice">{advice}</p>}
+          {!review.isBest && !['book', 'forced'].includes(review.category) && review.bestMove && (
+            <p className="advice">Better: <BestMove source={previousAnalysis} base={current - 1} onPreview={onPreview} /></p>
+          )}
         </>
       ) : (
-        played && <p className="hint">This move has not been analyzed yet.</p>
+        <p className="hint">{played ? 'This move has not been analyzed yet.' : 'Select a move to see advice.'}</p>
       )}
+      {over && !reviewed && <p>{over.reason === 'checkmate' ? 'Checkmate' : DRAWS[over.reason]}. The game is over.</p>}
 
-      {analysis?.evaluation.type === 'terminal' ? (
-        <p>{analysis.evaluation.state.reason === 'checkmate' ? 'Checkmate' : DRAWS[analysis.evaluation.state.reason]}. The game is over.</p>
-      ) : analysis ? (
-        <>
-          <h3>{played ? 'Best continuation from here' : 'Engine lines'} · depth {analysis.depth}</h3>
-          {lines(analysis, current)}
-        </>
-      ) : (
-        !played && <p className="hint">This position has not been analyzed yet.</p>
+      {analysis && (
+        <details key={current}>
+          <summary>Details</summary>
+          {played && <p className="hint">{played.color === 'w' ? 'White' : 'Black'} · {player?.name}</p>}
+          {deviation && (
+            <p className="deviation">
+              First move outside the opening database.
+              {deviation.alternatives.length > 0 && ` Known here: ${deviation.alternatives.slice(0, 6).join(', ')}.`}
+            </p>
+          )}
+          {reviewed && (
+            <>
+              <dl>
+                <dt>Evaluation before</dt>
+                <dd>{formatEvaluation(review.evalBefore)}</dd>
+                <dt>Evaluation after</dt>
+                <dd>{formatEvaluation(review.evalAfter)}</dd>
+                <dt>Evaluation loss</dt>
+                <dd>{review.loss === null ? 'mate score, not measured in pawns' : `${review.loss.toFixed(2)} pawns`}</dd>
+              </dl>
+              {explainMove(played, review, previousAnalysis, analysis).map((sentence) => (
+                <p key={sentence}>{sentence}</p>
+              ))}
+              <Tactics findings={findings} />
+              <h3>Engine choices instead of {played.san} · depth {previousAnalysis.depth}</h3>
+              {lines(previousAnalysis, current - 1)}
+            </>
+          )}
+          {over ? (
+            <p>{over.reason === 'checkmate' ? 'Checkmate' : DRAWS[over.reason]}. The game is over.</p>
+          ) : (
+            <>
+              <h3>{played ? 'Best continuation from here' : 'Engine lines'} · depth {analysis.depth}</h3>
+              {lines(analysis, current)}
+            </>
+          )}
+          {played?.comment && <p className="comment">PGN comment: {played.comment}</p>}
+        </details>
       )}
-      {played?.comment && <p className="comment">PGN comment: {played.comment}</p>}
     </div>
   )
 }

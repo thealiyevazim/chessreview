@@ -172,10 +172,9 @@ function Review({ game, analysis }: { game: ParsedGame; analysis: AnalysisApi })
         <div className="player">{playerLabel(top)}</div>
         <div className="board-row">
           <EvaluationBar evaluation={preview ? preview.evaluation : result?.evaluation} orientation={orientation} />
-          <Board fen={fen} orientation={orientation} lastMove={highlight} bestMove={showBest && !preview ? (result?.bestMove ?? null) : null} />
+          <Board fen={fen} orientation={orientation} lastMove={highlight} bestMove={showBest && !preview ? (result?.bestMove ?? null) : null} verdict={preview ? undefined : reviews[current - 1]?.category} />
         </div>
         <div className="player">{playerLabel(bottom)}</div>
-        {preview && <PreviewBar preview={preview} moves={game.moves} onStep={(index) => setPreview({ ...preview, index })} onExit={() => setPreview(null)} />}
       </section>
 
       <div className="controls">
@@ -188,9 +187,10 @@ function Review({ game, analysis }: { game: ParsedGame; analysis: AnalysisApi })
       </div>
 
       <section className="moves-column">
-        <MoveList moves={game.moves} results={analysis.results} reviews={reviews} current={current} onSelect={go} />
+        <MoveList moves={game.moves} reviews={reviews} current={current} onSelect={go} />
       </section>
       <section className="analysis-column">
+        {preview && <PreviewBar preview={preview} moves={game.moves} onStep={(index) => setPreview({ ...preview, index })} onExit={() => setPreview(null)} />}
         <AnalysisPanel
           current={current}
           analysis={result}

@@ -51,7 +51,8 @@ summary { cursor: pointer; padding: 10px 0; }
   max-width: 1180px; margin: 0 auto; padding: 12px; display: grid; gap: 12px;
   grid-template-columns: minmax(0, 620px) minmax(0, 1fr);
   grid-template-areas: 'summary summary' 'progress progress' 'board moves' 'board analysis' 'controls analysis' 'chart chart' 'stats stats';
-  grid-template-rows: auto auto auto 1fr auto auto auto;
+  /* The panel's extra height goes into the controls row, so the buttons never move. */
+  grid-template-rows: auto auto auto auto 1fr auto auto;
   align-items: start;
 }
 .summary { grid-area: summary; display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; overflow-wrap: anywhere; }
@@ -65,7 +66,12 @@ summary { cursor: pointer; padding: 10px 0; }
 .board-column { grid-area: board; display: grid; gap: 6px; min-width: 0; width: 100%; max-width: min(620px, max(320px, calc(100dvh - 300px))); justify-self: center; }
 .player { padding-left: 34px; font-size: .95rem; overflow-wrap: anywhere; }
 .board-row { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; }
-.board { aspect-ratio: 1; min-width: 0; }
+.board { position: relative; aspect-ratio: 1; min-width: 0; container-type: inline-size; }
+.verdict-mark {
+  position: absolute; transform: translate(-50%, -50%); z-index: 5; display: grid; place-items: center;
+  width: 7%; aspect-ratio: 1; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 1px 4px rgb(0 0 0 / .5);
+  color: #10141a; font-weight: 800; font-size: 3.4cqw; line-height: 1; pointer-events: none;
+}
 .evalbar { position: relative; display: flex; flex-direction: column-reverse; background: #3a404a; border-radius: 4px; overflow: hidden; }
 .evalbar.black { flex-direction: column; }
 .evalbar-white { background: #eef0f3; transition: height .2s; }
@@ -76,7 +82,8 @@ summary { cursor: pointer; padding: 10px 0; }
 .controls button { min-width: 48px; }
 .moves-column, .analysis-column, .chart-row, .stats-row { min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
 .moves-column { grid-area: moves; }
-.analysis-column { grid-area: analysis; }
+/* Room for the longest short advice, so stepping through moves does not shift what follows. */
+.analysis-column { grid-area: analysis; min-height: 17rem; }
 .chart-row { grid-area: chart; cursor: pointer; overflow: hidden; }
 .stats-row { grid-area: stats; }
 .moves { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; max-height: 42vh; overflow-y: auto; align-content: start; }
@@ -85,7 +92,6 @@ summary { cursor: pointer; padding: 10px 0; }
 .moves .black-move { grid-column: 2; }
 .number { color: var(--dim); min-width: 2.4em; }
 .moves button { flex: 1; display: flex; justify-content: space-between; gap: 8px; min-width: 0; min-height: 40px; align-items: center; }
-.moves small { color: var(--dim); }
 .analysis h2 { margin: 0; font-size: 1.05rem; }
 .analysis h3 { font-size: .9rem; color: var(--dim); }
 .score { font-size: 1.8rem; font-weight: 700; margin: 6px 0; }
@@ -96,12 +102,13 @@ summary { cursor: pointer; padding: 10px 0; }
 .lines li { display: grid; grid-template-columns: 4.2em minmax(0, 1fr); gap: 8px; }
 .badge { white-space: nowrap; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.verdict { font-size: 1.2rem; font-weight: 700; margin: 8px 0; }
+.verdict { font-size: 1.3rem; font-weight: 700; margin: 8px 0; }
+.advice { margin: 6px 0; }
 .moves .badge { margin-right: auto; font-size: .85rem; }
 .ply { min-height: 32px; padding: 2px 6px; margin: 0 2px 2px 0; border-color: transparent; background: transparent; }
 .ply:hover, .ply.best { border-color: var(--line); }
 .ply[aria-current] { border-color: var(--accent); background: #17352f; }
-.preview { border: 1px solid var(--accent); border-radius: 8px; padding: 8px 10px; }
+.preview { border: 1px solid var(--accent); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; }
 .preview p { margin: 6px 0 0; }
 .preview-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 .tooltip { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; white-space: pre; }
@@ -144,7 +151,7 @@ summary { cursor: pointer; padding: 10px 0; }
   .board-column { max-width: min(620px, 100%); }
   .review:not([data-tab='board']) .board-column,
   .review:not([data-tab='moves']) .moves-column,
-  .review:not([data-tab='analysis']) .analysis-column,
+  .review[data-tab='moves'] .analysis-column,
   .review:not([data-tab='analysis']) .stats-row,
   .review:not([data-tab='board']) .chart-row { display: none; }
   .moves { max-height: 60dvh; }

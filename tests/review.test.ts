@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { combineAccuracy, gameAccuracy, moveAccuracy } from '../src/chess/accuracy'
 import type { Score } from '../src/chess/evaluation'
-import { explainMove } from '../src/chess/explanation'
+import { adviseMove, explainMove } from '../src/chess/explanation'
 import { exchangeGain } from '../src/chess/material'
 import { gradeLoss, reviewGame, reviewMove, type ReviewInput } from '../src/chess/move-classifier'
 import { parseGame } from '../src/chess/pgn-parser'
@@ -161,6 +161,13 @@ describe('accuracy', () => {
 })
 
 describe('material and explanations', () => {
+  it('gives one short remark about a move', () => {
+    const played = move('1. e4')
+    const reply = position(played.fenAfter, ['e7e5', cp(-200)])
+    expect(adviseMove(played, e4(cp(0), cp(-200)), reply, [])).toBe('Black can answer e5.')
+    expect(adviseMove(played, e4(cp(0), mate(-3)), position(played.fenAfter, ['e7e5', mate(-3)]), [])).toBe('Allows mate in 3.')
+  })
+
   it('evaluates exchanges', () => {
     expect(exchangeGain('4k3/8/8/3q4/4P3/8/8/4K3 w - - 0 1', 'd5')).toBe(9)
     expect(exchangeGain('4k3/8/4p3/3p4/8/8/8/3QK3 w - - 0 1', 'd5')).toBe(0)

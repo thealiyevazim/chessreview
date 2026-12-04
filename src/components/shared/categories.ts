@@ -13,3 +13,6 @@ export const CATEGORIES: Record<Category, { label: string; symbol: string; color
   miss: { label: 'Miss', symbol: '✗', color: '#e87fb4' },
   forced: { label: 'Forced', symbol: '□', color: '#8b95a3' },
 }
+
+/** Categories worth pointing out in the move list; ordinary moves stay unmarked. */
+export const NOTABLE: readonly Category[] = ['brilliant', 'great', 'book', 'best', 'inaccuracy', 'mistake', 'blunder', 'miss']
